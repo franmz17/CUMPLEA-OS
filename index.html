@@ -1,0 +1,706 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <title>Nuestros 23 Recuerdos</title>
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <style>
+    :root{
+      --morado-oscuro:#4b2a74;
+      --morado:#6a0dad;
+      --morado-claro:#f4ebff;
+      --fondo:#f9f6ff;
+      --brillo:#ffd3ff;
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      font-family: "Segoe UI", Roboto, Arial, sans-serif;
+      background: linear-gradient(180deg,var(--fondo), var(--morado-claro));
+      color:var(--morado-oscuro);
+      -webkit-font-smoothing:antialiased;
+    }
+
+    header{
+      padding:28px 20px 10px;
+      text-align:center;
+    }
+    h1{margin:0;font-size:1.9rem;color:var(--morado);}    
+    p.lead{margin:10px auto 22px;max-width:760px;color:#67407f;}
+
+    /* galería */
+    #galeria{
+      display:grid;
+      gap:18px;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      width:95%;
+      max-width:1100px;
+      margin: 0 auto 60px;
+      padding-bottom: 30px;
+    }
+    .card{
+      background: white;
+      border-radius:12px;
+      padding:12px;
+      box-shadow: 0 6px 18px rgba(80,20,110,0.08);
+      border: 2px solid rgba(166,99,204,0.12);
+      display:flex;
+      flex-direction:column;
+      align-items:stretch;
+      min-height: 320px;
+      position:relative;
+      overflow:hidden;
+    }
+    .card.unlocked{
+      border-color: #6ad17a40;
+      box-shadow: 0 6px 20px rgba(50,150,80,0.08);
+    }
+    .foto-img{
+      width:100%;
+      height:220px;
+      object-fit:cover;
+      border-radius:8px;
+      background: linear-gradient(90deg,#efe7ff,#fffafc);
+    }
+    .meta{
+      margin-top:12px;
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      gap:10px;
+    }
+    .meta .indice{
+      font-weight:700;
+      color:var(--morado);
+    }
+    .btn{
+      background:var(--morado);
+      color:white;
+      border:none;
+      padding:8px 12px;
+      border-radius:8px;
+      cursor:pointer;
+      font-weight:600;
+      transition: transform .08s ease, box-shadow .2s ease;
+      box-shadow: 0 4px 10px rgba(106,13,173,.25);
+    }
+    .btn:hover{ transform: translateY(-1px); box-shadow:0 6px 16px rgba(106,13,173,.3); }
+    .btn:active{ transform: translateY(0); }
+    .btn:disabled{opacity:.45; cursor:not-allowed}
+    .estado{
+      font-size:.9rem;
+      color:#7b5aa0;
+    }
+
+    /* overlay pregunta (modal) */
+    #overlayPregunta, #pantallaMensaje, #overlayFinal {
+      position: fixed;
+      inset: 0;
+      display: none;
+      z-index: 1200;
+      align-items: center;
+      justify-content: center;
+    }
+    .modal {
+      width: min(880px, 94%);
+      max-height: 92vh;
+      overflow:auto;
+      border-radius:14px;
+      padding:22px;
+      background: linear-gradient(180deg,#fff,#fbf6ff);
+      box-shadow: 0 20px 60px rgba(40,10,60,0.2);
+      border:2px dashed rgba(166,99,204,0.25);
+      color:var(--morado-oscuro);
+    }
+    .pregunta-titulo{font-size:1.2rem;margin:0 0 12px;font-weight:700}
+    .pregunta-text{margin:0 0 18px;color:#5a3a75}
+    .input-row{display:flex;gap:10px;align-items:center}
+    .input-row input{
+      flex:1;padding:10px;border-radius:10px;border:1px solid #d8c6e9;font-size:1rem;
+    }
+    .detalle-peque{font-size:.9rem;color:#6b4a84;margin-top:10px}
+
+    /* ✨ NUEVO: PANTALLA MENSAJE ROMÁNTICA */
+    .pantalla-mensaje-contenido{
+      display:flex;
+      flex-direction:column;
+      align-items:center;
+      justify-content:center;
+      min-height:100vh;
+      padding:34px 20px;
+      position: relative;
+      overflow:hidden;
+      background: radial-gradient(1200px 800px at 20% -10%, #8e47b6 0%, rgba(142,71,182,0.6) 35%, rgba(75,42,116,1) 70%),
+                  radial-gradient(1000px 700px at 120% 120%, #7b3fb5 0%, rgba(75,42,116,0.95) 60%);
+      border:none;
+    }
+    /* estrellitas sutiles */
+    .pantalla-mensaje-contenido::before,
+    .pantalla-mensaje-contenido::after{
+      content:"";
+      position:absolute; inset:0;
+      background-image: radial-gradient(2px 2px at 20% 30%, #ffffffaa 50%, transparent 50%),
+                        radial-gradient(1.5px 1.5px at 70% 60%, #ffd9ff 50%, transparent 50%),
+                        radial-gradient(1.5px 1.5px at 40% 80%, #fff 50%, transparent 50%),
+                        radial-gradient(1.5px 1.5px at 85% 25%, #ffe3ff 50%, transparent 50%);
+      background-size: 220px 220px, 260px 260px, 200px 200px, 300px 300px;
+      background-repeat: repeat;
+      opacity:.25;
+      animation: brillar 18s linear infinite;
+      pointer-events:none;
+    }
+    .pantalla-mensaje-contenido::after{
+      filter: blur(1px);
+      opacity:.15;
+      animation-duration: 26s;
+    }
+    @keyframes brillar{
+      from{ background-position: 0 0, 0 0, 0 0, 0 0; }
+      to{   background-position: 600px 600px, -500px 400px, 300px -300px, -700px 200px; }
+    }
+
+    .mensaje-grande{
+      font-size:1.35rem;
+      line-height:1.65;
+      color:white;
+      max-width:900px;
+      padding:28px 26px;
+      border-radius:18px;
+      background: rgba(255,255,255,0.08);
+      border: 2px solid rgba(255,255,255,0.22);
+      backdrop-filter: blur(10px);
+      white-space:pre-line;
+      text-align:center;
+      box-shadow:0 14px 38px rgba(0,0,0,0.35), 0 0 0 6px rgba(255,255,255,0.05) inset;
+      animation: aparecer 600ms ease;  
+    }
+    @keyframes aparecer{ from{opacity:0; transform: translateY(16px);} to{opacity:1; transform: translateY(0);} }
+
+    .boton-continuar{
+      position:fixed;
+      right:18px;
+      bottom:18px;
+      z-index:1300;
+      background:linear-gradient(180deg,#ffffff,#ffe9ff);
+      color:var(--morado);
+      padding:12px 16px;
+      border-radius:12px;
+      font-weight:800;
+      box-shadow:0 10px 24px rgba(0,0,0,0.18), 0 0 0 2px rgba(255,255,255,.6) inset;
+      border:1px solid rgba(106,13,173,.25);
+      cursor:pointer;
+      transition: transform .08s ease, box-shadow .2s ease;
+    }
+    .boton-continuar:hover{ transform: translateY(-1px); box-shadow:0 12px 28px rgba(0,0,0,0.22); }
+
+    /* estilo final */
+    #overlayFinal .final-card{
+      width:min(920px,96%);
+      padding:28px;
+      border-radius:18px;
+      text-align:center;
+      color:white;
+      background:linear-gradient(135deg,#7b3fb5,#a63ec0);
+      box-shadow: 0 30px 80px rgba(96,17,105,0.35);
+    }
+    .final-card h2{margin:0 0 12px;font-size:2rem}
+    .final-card p{margin:0 0 18px;font-size:1.1rem}
+
+    /* canvas confetti */
+    #confettiCanvas{ position:fixed; inset:0; pointer-events:none; z-index:1400; display:none; }
+
+    /* responsive */
+    @media (max-width:520px){ .foto-img{height:180px} .mensaje-grande{font-size:1.15rem; padding:22px} }
+ 
+#corazonesCanvas {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  z-index: -1; /* siempre detrás */
+  pointer-events: none; /* no bloquea clics */
+}
+ </style>
+
+</head>
+<body>
+
+<canvas id="corazonesCanvas"></canvas>
+
+
+ <audio id="musicaFondo" src="musica.mp3" autoplay loop preload="auto" muted></audio>
+
+<script>
+  document.addEventListener("click", () => {
+    const musica = document.getElementById("musicaFondo");
+    if (musica.muted) musica.muted = false;
+    musica.play();
+  }, { once: true });
+</script>
+
+  <header>
+    <h1>💜 23 años de tu vida a tu lado</h1>
+    <p class="lead">Responde cada una de las 23 preguntas, son cada recuerdo que he vivido contigo</p>
+  </header>
+
+  <main>
+    <section id="galeria" aria-live="polite"></section>
+  </main>
+
+  <!-- Overlay: pregunta + input -->
+  <div id="overlayPregunta" role="dialog" aria-modal="true">
+    <div class="modal" id="modalPregunta">
+      <div class="pregunta-titulo">Pregunta</div>
+      <div class="pregunta-text" id="textoPregunta">...</div>
+
+      <div class="input-row">
+        <input id="respuestaInput" type="text" placeholder="Escribe la clave aquí" autocomplete="off" />
+        <button id="btnDesbloquear" class="btn">🔓 Desbloquear</button>
+      </div>
+      <div class="detalle-peque" id="mensajeError" style="display:none;color:#b23a6e"></div>
+    </div>
+  </div>
+
+  <!-- Pantalla mensaje (full screen) -->
+  <div id="pantallaMensaje" style="display:none;align-items:center;justify-content:center;">
+    <div class="modal pantalla-mensaje-contenido" id="contenidoMensaje">
+      <div class="mensaje-grande" id="textoMensaje"></div>
+    </div>
+    <button id="btnContinuar" class="boton-continuar">Continuar ➡️</button>
+  </div>
+
+  <!-- Overlay final (confeti + mensaje de cumple) -->
+  <div id="overlayFinal" style="display:none;align-items:center;justify-content:center;">
+    <div class="final-card">
+      <h2>🎂 ¡Feliz cumpleaños, mi amor! 🎂</h2>
+      <p id="textoFinal">Has llegado al final y encontraste mi mayor regalo: tú. Gracias por existir y dejarme acompañarte. Te amo con todo mi corazón 💖</p>
+      <button id="btnFinalCerrar" class="boton-continuar" style="position:static;margin-top:18px;">Cerrar</button>
+    </div>
+  </div>
+
+  <!-- canvas para confeti -->
+  <canvas id="confettiCanvas"></canvas>
+
+  <!-- audio opcional (sube 'celebra.mp3' si quieres sonido en el final) -->
+  <audio id="celebraAudio" src="celebra.mp3" preload="auto"></audio>
+
+  <script>
+    /******************************
+      Datos actualizados
+    *******************************/
+    const claves = {
+      1: { 
+        pregunta: "¿Dónde fue nuestro viaje de promoción en secundaria?", 
+        clave: "machupicchu", 
+        mensaje: `Esa foto en Machu Picchu me trae recuerdos hermosos. Fue nuestro viaje de promoción, pero para mí significó mucho más, ya que fue el momento en el que me di cuenta de lo increíble que era estar a tu lado. Entre risas, paseos y miradas, sentí que contigo todo se vuelve diferente, especial y único. Esa última noche me marcó, porque entendí que ya no había vuelta atrás: tú eras y eres lo que siempre había soñado 💜✨.` 
+      },
+      2: { 
+        pregunta: "¿Qué grupo vimos en nuestro primer concierto juntos?", 
+        clave: "morat", 
+        mensaje: `Nuestro primer concierto juntos fue con Morat en Costa 21, pero lo verdaderamente inolvidable fuiste tú. Verte cantar, saltar y sonreír me hizo querer memorizar cada segundo. Ese día comencé a amar sus canciones porque me recuerdan a ti y a lo bonito que es compartir tus alegrías conmigo ✨.` 
+      },
+      3: { 
+        pregunta: "¿Cómo se llamaba el parque de diversiones al que fuimos por primera vez?", 
+        clave: "happyland", 
+        mensaje: `La primera vez en Happyland fue pura risa y juego. Te veía tan feliz, tan niña bonita, que mi corazón solo pensaba: “quiero pasar la vida entera viéndola así”. Gracias por enseñarme a disfrutar lo simple y convertirlo en recuerdos que se quedan para siempre 💜.` 
+      },
+      4: { 
+        pregunta: "¿Dónde fuimos en mi cumpleaños a comer y comprar cositas?", 
+        clave: "realplaza", 
+        mensaje: `Mi cumpleaños en Real Plaza fue especial por ti. Me acompañaste a comprar, me ayudaste a elegir y hasta cargaste mis cosas con esa gracia que me encanta. Ese día confirmé que el mejor regalo es tenerte conmigo, haciendo equipo en cada pequeña cosa 💜.` 
+      },
+      5: { 
+        pregunta: "¿Qué postres comimos en nuestra primera salida al Centro de Lima?", 
+        clave: "mazamorra", 
+        mensaje: `Nuestro paseo por el Centro de Lima fue una mezcla perfecta: museos, callecitas con historia y anticuchos con mazamorra y arroz con leche. Pero lo más rico fue sentir que contigo cada salida se convierte en un recuerdo cálido, como un abrazo que dura más allá del día ✨.` 
+      },
+      6: { 
+        pregunta: "¿Qué deporte jugaba cuando fuiste a verme por primera vez?", 
+        clave: "futbol", 
+        mensaje: `Ese campeonato de fútbol lo ganamos, sí, pero la victoria verdadera fue verte en la tribuna apoyándome. Me sentí orgulloso, fuerte, querido. Gracias por estar, por hacerme sentir que a tu lado todo es posible. Después, celebrar con el equipo y contigo lo hizo perfecto 💜.` 
+      },
+      7: { 
+        pregunta: "¿Qué lugar visitamos con tus amigos de la universidad donde vimos muchos animales?", 
+        clave: "zoologico", 
+        mensaje: `En el Parque de las Leyendas tal vez estábamos cansados, pero contigo hasta el cansancio se vuelve bonito. Caminamos mucho, vimos animales que estaban cansados jajaja y, sobre todo, compartimos tiempo del bueno. Me gusta cuando el plan es sencillo, porque tu compañía lo vuelve especial 💜.` 
+      },
+      8: { 
+        pregunta: "¿A qué distrito viajamos con tus amigos en Airbnb?", 
+        clave: "ancon", 
+        mensaje: `Ese viaje a Ancón fue distinto a todo: manejé pensando en ti, comimos rico y dormimos juntitos por primera vez en un viaje. Sentí que, aunque fuera por un ratito, ya teníamos nuestro propio hogar. Gracias por ese pedacito de vida juntos 💜.` 
+      },
+      9: { 
+        pregunta: "¿Con qué material hicimos figuritas en el malecón del Parque de la Pera?", 
+        clave: "plastilina", 
+        mensaje: `El concurso de plastilina en el malecón fue genial. Hicimos a Nemo, a Pascal, dibujitos, risas… y por supuesto ganaste tú, picona jsjsj. Me encanta que podamos jugar como niños y, al mismo tiempo, amarnos como dos personas que eligen estar juntas cada día 💜.` 
+      },
+      10: { 
+        pregunta: "¿Qué fecha fue cuando te pedí que fueras mi novia?", 
+        clave: "190724", 
+        mensaje: `El 19/07/24 es un antes y un después para mí. Estaba nervioso, rojo, sin saber cómo decirlo, pero sabía que quería que fueras tú. Busqué el anillo, corrí, te encontré… y dijiste que sí. Ese día el corazón me latía fuerte porque sabía que empezábamos algo hermoso 💜.` 
+      },
+      11: { 
+        pregunta: "¿Qué flores te llevé en tu cumpleaños?", 
+        clave: "girasoles", 
+        mensaje: `Tu cumpleaños, tus girasoles y tu sonrisa: la combinación perfecta. Hubo cine, risas, una torta rebelde que se cayó, terrible jsjs, y nuestra hija (Ave Mariana). Al final, lo único que importó fue celebrar tu vida tomados de la mano 💛.` 
+      },
+      12: { 
+        pregunta: "¿Qué flores te regalé el día de las flores amarillas?", 
+        clave: "amarillas", 
+        mensaje: `Ese día de las flores amarillas llegué como pude, con la pierna adolorida y el corazón apurado, porque quería verte feliz. Tal vez demoré un poco, pero lo logré: tus flores, tus ojitos brillando y nosotros comiendo picarones. Por ti, vale cada esfuerzo que haga 💛.` 
+      },
+      13: { 
+        pregunta: "¿Qué sopa comiste en ese almuerzo sencillo pero especial?", 
+        clave: "menestron", 
+        mensaje: `En ese menú sencillo, con tu menestrón calientito, aprendí otra vez que la felicidad no depende de tener mucho, sino de tenernos. Contigo, hasta lo humilde sabe a banquete. Gracias por acompañarme en todas, incluso cuando el bolsillo aprieta 💜.` 
+      },
+      14: { 
+        pregunta: "¿Qué grupo fuimos a ver por segunda vez, cuando nos vestimos igual?", 
+        clave: "morat", 
+        mensaje: `Volver a ver a Morat contigo fue magia. Cantamos fuerte, nos vestimos igual y, aun con parciales al día siguiente, pudimos disfrutar del concierto. Me inspiras a dar lo mejor: ¡se aprobó el parcial de IO! Pero, también compartimos un momento hermoso 💜.` 
+      },
+      15: { 
+        pregunta: "¿Qué máscara graciosa usaste en Navidad en Plaza San Miguel?", 
+        clave: "dinosaurio", 
+        mensaje: `La Navidad en Plaza San Miguel tuvo una reina… con máscara de dinosaurio JAJAJA. Reímos tanto que me dolían las mejillas. Me encanta que podamos ser ridículos juntos, porque ahí es donde más libres y felices nos sentimos ✨.` 
+      },
+      16: { 
+        pregunta: "¿A qué ciudad viajaste por primera vez en tu trabajo?", 
+        clave: "piura", 
+        mensaje: `Cuando viajaste a Piura sentí un orgullo gigante. Estás creciendo, avanzando, cumpliendo metas y convirtiéndote en la gran ingeniera que sé que serás. Aquí estoy para apoyarte en todo: tu título, tu maestría y cada sueño que se nos cruce. Somos equipo, y juntos llegamos lejos 💜.` 
+      },
+      17: { 
+        pregunta: "¿Qué clase tuviste cuando dijimos que sacarías tu licencia de conducir?", 
+        clave: "manejo", 
+        mensaje: `Tu primera clase de manejo fue un éxito. Entendiste, avanzaste y te luciste. Yo, orgulloso, pensando en todas las rutas que nos esperan: viajes, cantadas en el carro y yuquitas para celebrar. Confío en ti, lo harás increíble 🚗💜.` 
+      },
+      18: { 
+        pregunta: "¿Cómo se llama tu gatito?", 
+        clave: "manolo", 
+        mensaje: `Manolo llegó para quedarse en tu vida y en la mía. Verte tan feliz con tu gatito, tan madre de tu “bebé”, me derrite. Ya está grande, con su cola de ardilla, y aún así es nuestro engreído, pero sobre todo el tuyo -_-. Gracias por compartirme también ese pedacito tierno de tu mundo 🐾💜.` 
+      },
+      19: { 
+        pregunta: "¿Qué hacemos todas las noches aunque estemos lejos?", 
+        clave: "meet", 
+        mensaje: `Nuestras llamadas por Meet se volvieron rutina bonita: películas, tareas, risas y a veces dormirnos con la cámara prendida. Aunque estemos lejos, contigo siempre me siento cerca. Me encanta terminar el día viéndote y sabiendo que estás bien 💜.` 
+      },
+      20: { 
+        pregunta: "¿Qué camiseta de qué jugador me regalaste en mi cumpleaños?", 
+        clave: "messi", 
+        mensaje: `Mi cumpleaños y ese regalo soñado: la camiseta de Messi. Me emocioné como niño porque venía de ti. Comer hamburguesa después y celebrar juntitos lo hizo perfecto. Gracias por conocerme tan bien y hacerme tan feliz ⚽️💙.` 
+      },
+      21: { 
+        pregunta: "¿Dónde comimos nuestros primeros makis juntos?", 
+        clave: "shimaya", 
+        mensaje: `Nuestros primeros makis en Shimaya fueron una delicia: makis, chaufa, papitas al hilo de wantán… pero lo mejor fue la conversación, las miradas y ese sentimiento de “qué bonito es compartir la vida contigo”. Quiero muchos almuerzos como ese 💜.` 
+      },
+      22: { 
+        pregunta: "¿Qué película vimos en nuestro aniversario después del asado argentino?", 
+        clave: "chimuelo", 
+        mensaje: `Nuestro aniversario fue un sueño: buffet de asado argentino, flores (elegidas con mucho amor y un poco de ayuda) y cine con Chimuelo. Me encanta celebrar nuestro amor así, sencillo y sincero, con planes que se sienten como hogar cuando estás tú 💜.` 
+      },
+      23: { 
+        pregunta: "¿Cuántos años cumple hoy mi amorcito?", 
+        clave: "23", 
+        mensaje: `Hoy celebramos tu vida y todo lo que eres. Sé que a veces las cosas materiales no se pueden, pero tú me enseñaste que lo más valioso es estar juntos, apoyarnos y elegirnos cada día. Prometo esforzarme para darte lo mejor, construir nuestro futuro y cumplir nuestras metas de la mano. Nuestra historia es para siempre, porque así lo quiere Dios. Gracias por ser mi compañera, mi amor, mi hogar 💖.` 
+      }
+    };
+
+    /*********************************
+      Lógica: galería / desbloqueo
+    *********************************/
+    const galeria = document.getElementById('galeria');
+    let progreso = 1; // foto que puede desbloquearse (1..23)
+    const maxItems = 23;
+    const unlocked = Array(maxItems+1).fill(false);
+
+    // crea tarjetas en la galería
+    for(let i=1;i<=maxItems;i++){
+      const item = claves[i] || {pregunta:"Pregunta", clave:"", mensaje:"Mensaje"};
+      const card = document.createElement('article');
+      card.className = 'card';
+      card.id = 'card-'+i;
+
+      card.innerHTML = `
+        <img class="foto-img" id="img-${i}" src="foto${i}.jpg" alt="Foto ${i}" onerror="this.style.opacity='.25'; this.nextElementSibling && (this.nextElementSibling.innerText='(sube foto${i}.jpg)')">
+        <div class="meta">
+          <div>
+            <div class="indice">Foto ${i}</div>
+            <div class="estado" id="estado-${i}">${i===1 ? 'Disponible' : 'Bloqueada'}</div>
+          </div>
+          <div>
+            <button class="btn" id="btn-${i}" data-i="${i}" ${i===1 ? '' : 'disabled'}>${i===1 ? 'Responder' : 'Bloqueada'}</button>
+          </div>
+        </div>
+      `;
+      galeria.appendChild(card);
+    }
+
+    // elementos overlay
+    const overlayPregunta = document.getElementById('overlayPregunta');
+    const textoPregunta = document.getElementById('textoPregunta');
+    const respuestaInput = document.getElementById('respuestaInput');
+    const btnDesbloquear = document.getElementById('btnDesbloquear');
+    const mensajeError = document.getElementById('mensajeError');
+
+    const pantallaMensaje = document.getElementById('pantallaMensaje');
+    const textoMensaje = document.getElementById('textoMensaje');
+    const btnContinuar = document.getElementById('btnContinuar');
+
+    const overlayFinal = document.getElementById('overlayFinal');
+    const btnFinalCerrar = document.getElementById('btnFinalCerrar');
+    const confettiCanvas = document.getElementById('confettiCanvas');
+    const celebraAudio = document.getElementById('celebraAudio');
+
+    // abrir la ventana de pregunta para el índice i
+    function abrirPregunta(i){
+      const meta = claves[i];
+      if(!meta) return;
+      if(unlocked[i]){ // si ya está desbloqueada, mostrar directamente el mensaje
+        mostrarMensaje(meta.mensaje, i);
+        return;
+      }
+      if(i !== progreso){ // si no es la que toca, bloquear
+        alert('Debes desbloquear en orden. Empieza por la foto ' + progreso);
+        return;
+      }
+
+      textoPregunta.innerText = meta.pregunta;
+      respuestaInput.value = '';
+      mensajeError.style.display = 'none';
+      overlayPregunta.style.display = 'flex';
+      document.body.style.overflow = 'hidden';
+      setTimeout(()=>respuestaInput.focus(),120);
+    }
+
+    // conectar botones de la galería
+    for(let i=1;i<=maxItems;i++){
+      const btn = document.getElementById('btn-'+i);
+      btn.addEventListener('click', ()=> abrirPregunta(i));
+    }
+
+    // verificación cuando presionan Desbloquear
+    btnDesbloquear.addEventListener('click', ()=>{
+      const pregunta = textoPregunta.innerText;
+      // encontrar índice actual (buscamos la pregunta que coincide)
+      let index = null;
+      for(let k=1;k<=maxItems;k++){
+        if(claves[k] && claves[k].pregunta === pregunta){ index = k; break; }
+      }
+      if(index === null) return;
+
+      const intento = String(respuestaInput.value || '').trim();
+      const correcto = String(claves[index].clave).trim().toLowerCase();
+      if(intento.toLowerCase() === correcto){
+        // respuesta correcta
+        overlayPregunta.style.display = 'none';
+        document.body.style.overflow = '';
+        mostrarMensaje(claves[index].mensaje, index);
+        // marcar desbloqueada
+        unlocked[index] = true;
+        document.getElementById('card-'+index).classList.add('unlocked');
+        document.getElementById('estado-'+index).innerText = 'Desbloqueada';
+        const btnActual = document.getElementById('btn-'+index);
+        btnActual.innerText = 'Ver mensaje';
+      } else {
+        mensajeError.style.display = 'block';
+        mensajeError.innerText = 'Respuesta incorrecta ❌ Inténtalo otra vez.';
+        // pequeño shake visual
+        respuestaInput.animate([{transform:'translateX(-6px)'},{transform:'translateX(6px)'},{transform:'translateX(0px)'}],{duration:300});
+      }
+    });
+
+    // mostrar pantalla completa con mensaje
+    function mostrarMensaje(texto, indice){
+      if(indice === maxItems){ // último índice (23): final especial
+        mostrarFinal(texto);
+        return;
+      }
+      textoMensaje.innerText = texto;
+      pantallaMensaje.style.display = 'flex';
+      btnContinuar.onclick = ()=>{
+        pantallaMensaje.style.display = 'none';
+        progreso = Math.min(maxItems, indice + 1);
+        const siguiente = document.getElementById('btn-'+progreso);
+        if(siguiente){
+          siguiente.disabled = false;
+          siguiente.innerText = 'Responder';
+          document.getElementById('estado-'+progreso).innerText = 'Disponible';
+        }
+        document.body.style.overflow = '';
+      };
+      document.body.style.overflow = 'hidden';
+    }
+
+    /********** FINAL: confetti + mensaje de cumple **********/
+    function mostrarFinal(texto){
+      overlayFinal.style.display = 'flex';
+      const finalTexto = document.getElementById('textoFinal');
+      if(finalTexto) finalTexto.innerText = texto || finalTexto.innerText;
+
+      if(celebraAudio && typeof celebraAudio.play === 'function'){
+        try{ celebraAudio.currentTime = 0; celebraAudio.play().catch(()=>{}); }catch(e){}
+      }
+      startConfetti();
+    }
+
+    btnFinalCerrar.addEventListener('click', ()=>{
+      stopConfetti();
+      overlayFinal.style.display = 'none';
+      document.body.style.overflow = '';
+      alert('Gracias por celebrar con este recorrido 💜');
+    });
+
+    /********** confetti simple en canvas **********/
+    const confetti = { particles: [], ctx: null, w:0, h:0, rafId: null, running:false };
+    function rand(min,max){ return Math.random()*(max-min)+min; }
+
+    function startConfetti(){
+      const cvs = confettiCanvas;
+      cvs.style.display = 'block';
+      confetti.ctx = cvs.getContext('2d');
+      confetti.w = cvs.width = window.innerWidth;
+      confetti.h = cvs.height = window.innerHeight;
+      confetti.particles = [];
+      confetti.running = true;
+
+      const colors = ['#ff9ce3','#ffd27e','#9ad3ff','#c29bff','#b5ffb2','#ffd6f0','#ffffff'];
+      for(let i=0;i<200;i++){
+        confetti.particles.push({
+          x: rand(0, confetti.w), y: rand(-confetti.h, 0),
+          vx: rand(-2,2), vy: rand(2,9), size: rand(6,12), rot: rand(0,360), rotspeed: rand(-8,8),
+          color: colors[Math.floor(rand(0,colors.length))]
+        });
+      }
+      (function loop(){
+        if(!confetti.running) return;
+        confetti.ctx.clearRect(0,0,confetti.w,confetti.h);
+        confetti.particles.forEach(p=>{
+          p.x += p.vx; p.y += p.vy; p.vy += 0.08; p.rot += p.rotspeed;
+          confetti.ctx.save(); confetti.ctx.translate(p.x, p.y); confetti.ctx.rotate(p.rot * Math.PI/180);
+          confetti.ctx.fillStyle = p.color; confetti.ctx.fillRect(-p.size/2, -p.size/2, p.size, p.size*0.6); confetti.ctx.restore();
+          if(p.y > confetti.h + 50){ p.y = rand(-100, -10); p.x = rand(0, confetti.w); p.vy = rand(2,6); }
+        });
+        confetti.rafId = requestAnimationFrame(loop);
+      })();
+      setTimeout(()=>{ stopConfetti(); }, 9000);
+    }
+
+    function stopConfetti(){
+      confetti.running = false;
+      if(confetti.rafId) cancelAnimationFrame(confetti.rafId);
+      confettiCanvas.style.display = 'none';
+      if(confetti.ctx) confetti.ctx.clearRect(0,0,confetti.w,confetti.h);
+    }
+
+    // cerrar overlays por teclado
+    document.addEventListener('keydown', (e)=>{
+      if(e.key === 'Escape'){
+        if(overlayPregunta.style.display === 'flex'){ overlayPregunta.style.display = 'none'; document.body.style.overflow = ''; }
+        if(pantallaMensaje.style.display === 'flex'){ pantallaMensaje.style.display = 'none'; document.body.style.overflow = ''; }
+      }
+      if(e.key === 'Enter'){
+        if(overlayPregunta.style.display === 'flex'){ btnDesbloquear.click(); }
+      }
+    });
+
+    // imagen clickeable para abrir pregunta si disponible
+    document.querySelectorAll('.foto-img').forEach(img=>{
+      img.addEventListener('click', (ev)=>{
+        const id = ev.currentTarget.id; // img-5
+        const idx = Number(id.split('-')[1]);
+        const btn = document.getElementById('btn-'+idx);
+        if(btn && !btn.disabled) btn.click();
+      });
+    });
+  </script>
+
+  <script>
+  const canvas = document.getElementById("corazonesCanvas");
+  const ctx = canvas.getContext("2d");
+  canvas.width = window.innerWidth;
+  canvas.height = window.innerHeight;
+
+  const corazones = [];
+  const frases = ["Te amo 💖", "Eres mi todo 💜", "Siempre juntos", "Feliz Cumple 🎂", "Mi vida eres tú"];
+
+  class Corazon {
+    constructor(x, y, size, speed, isFrase = false, text = "") {
+      this.x = x;
+      this.y = y;
+      this.size = size;
+      this.speed = speed;
+      this.isFrase = isFrase;
+      this.text = text;
+      this.opacity = Math.random() * 0.5 + 0.5;
+    }
+    draw() {
+      ctx.globalAlpha = this.opacity;
+      if (this.isFrase) {
+        ctx.fillStyle = "#fff";
+        ctx.font = `${this.size}px Arial`;
+        ctx.fillText(this.text, this.x, this.y);
+      } else {
+        ctx.fillStyle = "rgba(255,105,180,0.8)";
+        ctx.beginPath();
+        ctx.moveTo(this.x, this.y);
+        ctx.bezierCurveTo(this.x - this.size/2, this.y - this.size/2,
+                          this.x - this.size, this.y + this.size/3,
+                          this.x, this.y + this.size);
+        ctx.bezierCurveTo(this.x + this.size, this.y + this.size/3,
+                          this.x + this.size/2, this.y - this.size/2,
+                          this.x, this.y);
+        ctx.fill();
+      }
+      ctx.globalAlpha = 1;
+    }
+    update() {
+      this.y += this.speed;
+      if (this.y > canvas.height + 50) {
+        this.y = -20;
+        this.x = Math.random() * canvas.width;
+      }
+      this.draw();
+    }
+  }
+
+  function crearElementos() {
+    for (let i = 0; i < 30; i++) {
+      corazones.push(new Corazon(
+        Math.random() * canvas.width,
+        Math.random() * canvas.height,
+        Math.random() * 20 + 15,
+        Math.random() * 2 + 1
+      ));
+    }
+    for (let i = 0; i < 6; i++) {
+      corazones.push(new Corazon(
+        Math.random() * canvas.width,
+        Math.random() * canvas.height,
+        Math.random() * 24 + 18,
+        Math.random() * 1 + 0.5,
+        true,
+        frases[Math.floor(Math.random() * frases.length)]
+      ));
+    }
+  }
+
+  function animar() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    corazones.forEach(c => c.update());
+    requestAnimationFrame(animar);
+  }
+
+  crearElementos();
+  animar();
+
+  window.addEventListener("resize", () => {
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+  });
+  </script>
+</body>
+
+
+</html>
